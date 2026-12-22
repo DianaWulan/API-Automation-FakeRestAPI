@@ -2,21 +2,32 @@ package pages;
 
 import io.restassured.response.Response;
 import io.restassured.specification.RequestSpecification;
+import utils.ConfigReader;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import static io.restassured.RestAssured.given;
+import static io.restassured.module.jsv.JsonSchemaValidator.matchesJsonSchemaInClasspath;
+import static org.hamcrest.Matchers.lessThan;
 import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertTrue;
 
 public class AllPage {
     private String baseUrl;
     private Response response;
     private RequestSpecification request;
+    private final Map<String, String> savedValues = new HashMap<>();
+
+    public void toBaseUrlFromConfig() {
+        toBaseUrl(ConfigReader.get("base.url"));
+    }
 
     public void toBaseUrl(String url){
         baseUrl = url;
-        request = given();
+        request = given().log().ifValidationFails();
     }
     public void caseMethode(String methodeAPI, String endpoint, String body){
         switch (methodeAPI){
@@ -135,5 +146,36 @@ public class AllPage {
         System.out.println("  - Actual value:   " + actualValue);
 
         System.out.println("[INFO] Validation passed: Key '" + key + "' contains expected value '" + value + "'.");
+    }
+
+    public void saveFieldFromResponse(String jsonPath, String variableName) {
+        Object value = response.jsonPath().get(jsonPath);
+        if (value == null) {
+            throw new AssertionError("[ERROR] Cannot save '" + jsonPath + "': field not found in response.");
+        }
+        savedValues.put(variableName, String.valueOf(value));
+    }
+
+    public void sendChainedRequest(String method, String endpointTemplate, String body) {
+        String resolvedEndpoint = endpointTemplate;
+        for (Map.Entry<String, String> entry : savedValues.entrySet()) {
+            resolvedEndpoint = resolvedEndpoint.replace("{" + entry.getKey() + "}", entry.getValue());
+        }
+        request = given().log().ifValidationFails();
+        caseMethode(method.toLowerCase(), resolvedEndpoint, body);
+    }
+
+    public void validateJsonSchema(String schemaFileName) {
+        response.then().assertThat().body(matchesJsonSchemaInClasspath("schemas/" + schemaFileName));
+    }
+
+    public void validateResponseTimeLessThan(long maxMs) {
+        response.then().assertThat().time(lessThan(maxMs));
+    }
+
+    public void validateHeaderContains(String headerName, String expectedSubstring) {
+        String actual = response.getHeader(headerName);
+        assertTrue(actual != null && actual.contains(expectedSubstring),
+                "[ERROR] Header '" + headerName + "' expected to contain '" + expectedSubstring + "' but was '" + actual + "'");
     }
 }
