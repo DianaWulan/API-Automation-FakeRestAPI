@@ -39,9 +39,10 @@ public class AllStep {
         activityPage.saveFieldFromResponse(jsonPath, variableName);
     }
 
-    @When("I chain a {string} request to {string} with body {string}")
+    @When("^I chain a \"([^\"]*)\" request to \"([^\"]*)\" with body (.*)$")
     public void iSendAChainedRequestToWithBody(String method, String endpointTemplate, String body) {
-        activityPage.sendChainedRequest(method, endpointTemplate, body);
+        String cleanBody = "\"\"".equals(body.trim()) ? "" : body;
+        activityPage.sendChainedRequest(method, endpointTemplate, cleanBody);
     }
 
     @And("the response matches JSON schema {string}")
