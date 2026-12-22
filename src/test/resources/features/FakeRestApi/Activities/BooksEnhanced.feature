@@ -9,13 +9,13 @@ Feature: Books API Contract, Chaining & Negative Cases
     And the response time is less than 5000 ms
     And the response header "Content-Type" contains "application/json"
     And I save response field "id" as "bookId"
-    When I send a chained "get" request to "Books/1" with body ""
+    When I chain a "get" request to "Books/1" with body ""
     Then the response status code is 200
     And the response matches JSON schema "book-schema.json"
-    When I send a chained "put" request to "Books/{bookId}" with body {"id": 201,"title": "SDET API Guide Updated","description": "Updated description","pageCount": 180,"excerpt": "Updated","publishDate": "2026-01-10T00:00:00Z"}
+    When I chain a "put" request to "Books/{bookId}" with body {"id": 201,"title": "SDET API Guide Updated","description": "Updated description","pageCount": 180,"excerpt": "Updated","publishDate": "2026-01-10T00:00:00Z"}
     Then the response status code is 200
     And the response output should contain title is SDET API Guide Updated
-    When I send a chained "delete" request to "Books/{bookId}" with body ""
+    When I chain a "delete" request to "Books/{bookId}" with body ""
     Then the response status code is 200
 
   @negative

@@ -39,7 +39,7 @@ public class AllStep {
         activityPage.saveFieldFromResponse(jsonPath, variableName);
     }
 
-    @When("I send a chained {string} request to {string} with body {string}")
+    @When("I chain a {string} request to {string} with body {string}")
     public void iSendAChainedRequestToWithBody(String method, String endpointTemplate, String body) {
         activityPage.sendChainedRequest(method, endpointTemplate, body);
     }
